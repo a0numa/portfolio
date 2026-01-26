@@ -1,0 +1,12 @@
+.name {
+  font-size: 4rem;
+  display: flex;
+  flex-direction: column; /* brタグで改行してるからcolumnに */
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.achievements {
+  font-size: 2rem;
+}
