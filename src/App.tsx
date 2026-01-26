@@ -1,12 +1,14 @@
 import "./App.css";
 import { Profile } from "./Profile.tsx";
 import { AiFillGithub, AiFillTwitterCircle } from "react-icons/ai";
+import icon from "./assets/icon.jpg";
+
 function App() {
   return (
     <main>
       <Profile
-        icon="icon.png"
-        greet="こんにちは！！！！！！！！！！！"
+        icon={icon}
+        greet="さくせうとちゅう"
         name="ふわーりあーりあん と申します！！！！！"
         career={["マイコンカー", "Web Dev(フルスタックになりたい)"]}
         links={[
