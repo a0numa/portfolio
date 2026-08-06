@@ -63,7 +63,9 @@ export function Profile({
           <dl className="about__facts">
             <div className="about__fact">
               <dt>関心</dt>
-              <dd>{career.join(" / ")}</dd>
+              <dd>
+                <span className="about__accent">{career.join(" / ")}</span>
+              </dd>
             </div>
             <div className="about__fact">
               <dt>学年</dt>
