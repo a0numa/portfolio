@@ -1,0 +1,216 @@
+"""
+モック用の「ホームページビルダーで作ったっぽい」GIF/JPEG素材を生成する。
+アンチエイリアスなし・少ない色数・ベタな影でわざとガタガタにしている。
+
+  python3 mock/tools/gen_images.py
+"""
+import random
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+OUT = Path(__file__).resolve().parent.parent / "img"
+OUT.mkdir(exist_ok=True)
+FONT = "/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf"
+random.seed(19)
+
+
+def font(size):
+    return ImageFont.truetype(FONT, size)
+
+
+def jag(draw):
+    draw.fontmode = "1"  # アンチエイリアスなし
+    return draw
+
+
+def save_gif(img, name, transparent=None):
+    p = img.convert("P", palette=Image.ADAPTIVE, colors=32) if img.mode != "P" else img
+    if transparent is not None:
+        # 透過色のインデックスを探す
+        rgb = img.convert("RGB")
+        idx = None
+        pal = p.getpalette()
+        for i in range(len(pal) // 3):
+            if tuple(pal[i * 3:i * 3 + 3]) == transparent:
+                idx = i
+                break
+        p.save(OUT / name, transparency=idx) if idx is not None else p.save(OUT / name)
+    else:
+        p.save(OUT / name)
+
+
+# ---------------------------------------------------------------- 壁紙
+def wallpaper():
+    w = h = 48
+    img = Image.new("RGB", (w, h), (0, 0, 204))
+    px = img.load()
+    for y in range(h):
+        for x in range(w):
+            r = random.random()
+            if r < 0.30:
+                px[x, y] = (0, 0, 255)
+            elif r < 0.45:
+                px[x, y] = (0, 0, 153)
+            elif r < 0.47:
+                px[x, y] = (102, 102, 255)
+    # ちいさい星
+    for _ in range(3):
+        x, y = random.randrange(2, w - 2), random.randrange(2, h - 2)
+        for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
+            px[x + dx, y + dy] = (255, 255, 204)
+    save_gif(img, "kabe.gif")
+
+
+# ---------------------------------------------------------------- ロゴ
+def banded_text(text, size, bands, outline, shadow, shadow_off=4, bg=None, pad=10):
+    f = font(size)
+    tmp = ImageDraw.Draw(Image.new("L", (1, 1)))
+    l, t, r, b = tmp.textbbox((0, 0), text, font=f, stroke_width=outline[1])
+    w, h = r - l + pad * 2 + shadow_off, b - t + pad * 2 + shadow_off
+    key = (1, 2, 3)
+    img = Image.new("RGB", (w, h), bg or key)
+    d = jag(ImageDraw.Draw(img))
+    ox, oy = pad - l, pad - t
+    # 影
+    d.text((ox + shadow_off, oy + shadow_off), text, font=f, fill=shadow,
+           stroke_width=outline[1], stroke_fill=shadow)
+    # 縁
+    d.text((ox, oy), text, font=f, fill=outline[0], stroke_width=outline[1], stroke_fill=outline[0])
+    # 中身（横じまグラデーション）
+    mask = Image.new("1", (w, h), 0)
+    md = jag(ImageDraw.Draw(mask))
+    md.text((ox, oy), text, font=f, fill=1)
+    fill = Image.new("RGB", (w, h))
+    fd = ImageDraw.Draw(fill)
+    top, bottom = oy + t, oy + b
+    step = max(1, (bottom - top) // len(bands) + 1)
+    for i, c in enumerate(bands):
+        fd.rectangle([0, top + i * step, w, top + (i + 1) * step], fill=c)
+    fd.rectangle([0, 0, w, top], fill=bands[0])
+    fd.rectangle([0, top + len(bands) * step, w, h], fill=bands[-1])
+    img.paste(fill, (0, 0), mask)
+    return img, (None if bg else key)
+
+
+def logos():
+    img, _ = banded_text("ふわーりあーりあんの部屋", 60,
+                         [(255, 255, 0), (255, 204, 0), (255, 153, 0), (255, 102, 0)],
+                         ((255, 0, 0), 3), (0, 0, 255), 5, bg=(0, 0, 0))
+    save_gif(img, "title.gif")
+
+    img, _ = banded_text("Ｗｅｂ制作とマイコンカーを楽しく", 30,
+                         [(0, 255, 0), (0, 204, 0), (0, 153, 0)],
+                         ((255, 255, 255), 2), (102, 0, 102), 3, bg=(0, 0, 0))
+    save_gif(img, "sub.gif")
+
+    img = Image.new("RGB", (330, 16), (0, 0, 0))
+    d = jag(ImageDraw.Draw(img))
+    d.text((2, 1), "※当ホームページはリンクフリーです。ご自由にどうぞ", font=font(12), fill=(255, 255, 255))
+    save_gif(img, "notice.gif")
+
+    sections = [
+        ("logo_nikki.gif", "★ふわーりの日記★", [(255, 153, 255), (255, 102, 204), (255, 0, 153)], (255, 255, 255)),
+        ("logo_sakuhin.gif", "◆作品のご紹介◆", [(0, 255, 255), (0, 204, 255), (0, 153, 255)], (255, 255, 0)),
+        ("logo_annai.gif", "■管理人のご案内■", [(255, 255, 153), (255, 255, 0), (255, 204, 0)], (255, 0, 0)),
+        ("logo_yotei.gif", "２７年１月の更新予定はこちら", [(255, 255, 255), (204, 255, 204), (153, 255, 153)], (0, 128, 0)),
+    ]
+    for name, text, bands, outline in sections:
+        img, key = banded_text(text, 34, bands, (outline, 2), (0, 0, 0), 3)
+        save_gif(img, name, transparent=key)
+
+
+# ---------------------------------------------------------------- ボタン
+def bevel_button(text, w, h, base, light, dark, fg=(255, 255, 255), size=16):
+    img = Image.new("RGB", (w, h), base)
+    d = jag(ImageDraw.Draw(img))
+    for i in range(3):
+        d.line([(i, i), (w - 1 - i, i)], fill=light)
+        d.line([(i, i), (i, h - 1 - i)], fill=light)
+        d.line([(i, h - 1 - i), (w - 1 - i, h - 1 - i)], fill=dark)
+        d.line([(w - 1 - i, i), (w - 1 - i, h - 1 - i)], fill=dark)
+    f = font(size)
+    l, t, r, b = d.textbbox((0, 0), text, font=f)
+    x, y = (w - (r - l)) // 2 - l, (h - (b - t)) // 2 - t
+    d.text((x + 1, y + 1), text, font=f, fill=(0, 0, 0))
+    d.text((x, y), text, font=f, fill=fg)
+    return img
+
+
+def buttons():
+    specs = [
+        ("btn_jiko.gif", "自己紹介", (255, 102, 0), (255, 204, 153), (153, 51, 0)),
+        ("btn_nikki.gif", "日記", (255, 0, 153), (255, 153, 204), (128, 0, 64)),
+        ("btn_sakuhin.gif", "作品集", (0, 153, 0), (153, 255, 153), (0, 64, 0)),
+        ("btn_mycom.gif", "ﾏｲｺﾝｶｰ", (153, 0, 204), (204, 153, 255), (64, 0, 102)),
+        ("btn_github.gif", "GitHub", (64, 64, 64), (192, 192, 192), (0, 0, 0)),
+        ("btn_x.gif", "X(旧Twitter)", (0, 153, 204), (153, 221, 255), (0, 51, 102)),
+    ]
+    for name, text, base, light, dark in specs:
+        save_gif(bevel_button(text, 105, 33, base, light, dark), name)
+    save_gif(bevel_button("ＬＩＮＫ", 90, 34, (204, 204, 0), (255, 255, 153), (102, 102, 0), (0, 0, 128)), "btn_link.gif")
+    save_gif(bevel_button("ふわーりの部屋", 158, 37, (255, 255, 0), (255, 255, 204), (153, 153, 0), (255, 0, 0), 18), "bnr_top.gif")
+
+
+# ---------------------------------------------------------------- アニメGIF
+def anim(name, frames_spec, w, h, size, duration=400):
+    frames = []
+    for bg, fg in frames_spec:
+        img = Image.new("RGB", (w, h), bg)
+        d = jag(ImageDraw.Draw(img))
+        f = font(size)
+        text = frames_spec_text[name]
+        l, t, r, b = d.textbbox((0, 0), text, font=f)
+        d.text(((w - (r - l)) // 2 - l, (h - (b - t)) // 2 - t), text, font=f, fill=fg)
+        frames.append(img.convert("P", palette=Image.ADAPTIVE, colors=8))
+    frames[0].save(OUT / name, save_all=True, append_images=frames[1:], duration=duration, loop=0)
+
+
+frames_spec_text = {
+    "anim_chumoku.gif": "注目の新作！！",
+    "anim_new.gif": "NEW",
+    "anim_youkoso.gif": "ようこそ",
+}
+
+
+def anims():
+    anim("anim_chumoku.gif", [((255, 0, 0), (255, 255, 0)), ((255, 255, 0), (255, 0, 0))], 181, 37, 24)
+    anim("anim_new.gif", [((255, 0, 0), (255, 255, 255)), ((0, 0, 255), (255, 255, 0))], 34, 15, 12, 300)
+    # まるいやつ
+    frames = []
+    for i, (bg, fg) in enumerate([((255, 102, 0), (255, 255, 0)), ((255, 255, 0), (255, 0, 0)), ((0, 204, 0), (255, 255, 255))]):
+        img = Image.new("RGB", (60, 60), (0, 0, 204))
+        d = jag(ImageDraw.Draw(img))
+        d.ellipse([2, 2, 57, 57], fill=bg, outline=(0, 0, 0), width=2)
+        f = font(13)
+        d.text((8, 22), "ようこそ", font=f, fill=fg)
+        frames.append(img.convert("P", palette=Image.ADAPTIVE, colors=8))
+    frames[0].save(OUT / "anim_youkoso.gif", save_all=True, append_images=frames[1:], duration=350, loop=0)
+
+
+# ---------------------------------------------------------------- 作品写真（低画質JPEG）
+def shots():
+    specs = [
+        ("works_portfolio.jpg", "ふわーりの部屋", (0, 0, 204), (255, 255, 0)),
+        ("works_mycom.jpg", "ﾏｲｺﾝｶｰ 2026", (40, 40, 40), (0, 255, 0)),
+        ("works_bot.jpg", "AIチャットbot", (240, 240, 240), (0, 0, 0)),
+        ("works_cli.jpg", "$ npx fuwa-cli", (0, 0, 0), (0, 255, 0)),
+    ]
+    for name, title, bg, fg in specs:
+        img = Image.new("RGB", (188, 113), (192, 192, 192))
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 0, 187, 14], fill=(0, 0, 128))
+        d.text((4, 1), "ブラウザ", font=font(11), fill=(255, 255, 255))
+        d.rectangle([3, 17, 184, 109], fill=bg)
+        d.text((10, 30), title, font=font(18), fill=fg)
+        for i in range(4):
+            d.rectangle([10, 60 + i * 11, 10 + random.randint(60, 160), 65 + i * 11], fill=fg)
+        img.save(OUT / name, quality=12)  # わざと汚く
+
+
+if __name__ == "__main__":
+    wallpaper()
+    logos()
+    buttons()
+    anims()
+    shots()
+    print("done:", sorted(p.name for p in OUT.iterdir()))
