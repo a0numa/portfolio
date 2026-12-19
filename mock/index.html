@@ -19,14 +19,14 @@ a:hover { color: #FF0000; }
 <body bgcolor="#0000FF" text="#FFFF99" link="#00FFFF" vlink="#FF99FF" alink="#FF0000" background="img/kabe.gif">
 
 <!-- ===================== Layer1 協力 ===================== -->
-<div style="width : 158px;height : 69px;top : 331px;left : 140px;
+<div style="width : 158px;height : 69px;top : 312px;left : 140px;
 	position : absolute;
 	z-index : 1;
 	visibility : visible;
 	text-align : center;
 	background-color : #ccce75;
 " id="Layer1" align="center"><font color="#ffffff"><b>使用技術</b></font><br>
-<font color="#000080" size="2"><b>React 19・Vite<br>TypeScript・Bun<br>Cloudflare Pages</b></font></div>
+<font color="#000080" size="2"><b>Cloudflare Workers<br>Hono・TypeScript<br>Durable Objects<br>D1・R2</b></font></div>
 
 <!-- ===================== Layer2 サイドメニュー ===================== -->
 <div style="width : 163px;height : 1072px;top : 436px;left : 132px;
@@ -34,9 +34,9 @@ a:hover { color: #FF0000; }
 	z-index : 2;
 	visibility : visible;
 	text-align : center;
-" id="Layer2" align="center"><img src="img/anim_youkoso.gif" width="60" height="60" border="0"><a href="#jiko"><img src="img/btn_jiko.gif" width="105" height="33" border="0" alt="自己紹介"></a><a href="#nikki"><img src="img/btn_nikki.gif" width="105" height="33" border="0" alt="日記"></a><a href="#sakuhin"><img src="img/btn_sakuhin.gif" width="105" height="33" border="0" alt="作品集"></a><a href="#mycom"><img src="img/btn_mycom.gif" width="105" height="33" border="0" alt="マイコンカー"></a><a href="https://github.com/a0numa" target="_blank"><img src="img/btn_github.gif" width="105" height="33" border="0" alt="GitHub"></a><a href="https://x.com/iPhonedakedayo" target="_blank"><img src="img/btn_x.gif" width="105" height="33" border="0" alt="X"></a><br>
+" id="Layer2" align="center"><img src="img/anim_youkoso.gif" width="60" height="60" border="0"><img src="img/counter.gif" width="100" height="22" border="0" alt="アクセスカウンター"><a href="#jiko"><img src="img/btn_jiko.gif" width="105" height="33" border="0" alt="自己紹介"></a><a href="#nikki"><img src="img/btn_nikki.gif" width="105" height="33" border="0" alt="日記"></a><br><br><a href="#sakuhin"><img src="img/btn_sakuhin.gif" width="105" height="33" border="0" alt="作品集"></a><a href="#mycom"><img src="img/btn_mycom.gif" width="105" height="33" border="0" alt="マイコンカー"></a><a href="https://github.com/a0numa" target="_blank"><img src="img/btn_github.gif" width="105" height="33" border="0" alt="GitHub"></a><a href="https://x.com/iPhonedakedayo" target="_blank"><img src="img/btn_x.gif" width="105" height="33" border="0" alt="X"></a><br>
 <a href="#" target="_parent"><img src="img/bnr_top.gif" width="158" height="37" border="0" align="middle"></a><font color="#ffffff"><b><br>
-管理人の写真</b></font><img src="img/kanrinin.jpg" width="160" height="160" border="0"><font color="#ffffff"><b><br>
+管理人の写真</b></font><img src="img/kanrinin.jpg" width="160" height="205" border="0"><font color="#ffffff"><b><br>
 マイコンカー大会の様子<br>
 </b></font><img src="img/works_mycom.jpg" width="160" height="96" border="0"><font color="#ffffff"><b><font color="#ffffff"><br>
 最近ハマってるもの </font><br>
@@ -49,19 +49,18 @@ a:hover { color: #FF0000; }
 </font></b></font></div>
 
 <!-- ===================== Layer3 日記 ===================== -->
-<div style="width : 753px;top : 307px;left : 319px;
+<div style="width : 753px;top : 300px;left : 306px;
 	position : absolute;
 	z-index : 3;
 	visibility : visible;
-" id="Layer3"><a name="nikki"></a><img src="img/logo_nikki.gif" border="0" alt="ふわーりの日記"><br>
+" id="Layer3"><a name="nikki"></a><img src="img/logo_nikki.gif" width="420" height="44" border="0" alt="ふわーりの日記"><br>
 <a href="https://github.com/a0numa" target="_blank"><img src="img/logo_yotei.gif" border="0" alt="27年1月の更新予定"></a><br>
 <br>
-<font color="#FFCC00" size="5"><b>2026.12.19（土）　ホームページ リニューアルしました</b></font> <img src="img/anim_new.gif" width="34" height="15" border="0"><br>
+<font color="#FFCC00" size="5"><b>2026.12.19（土）　ホームページ リニューアルしました</b></font> <img src="img/anim_new.gif" width="34" height="15" border="0" align="top"><br>
 <font color="#FFFF99" size="4"><b>
 　ポートフォリオをリニューアルしました。<br>
-　見た目はこんな感じですが中身は <font color="#00FFFF">React 19 + Vite + TypeScript</font> で、<br>
-　<font color="#00FFFF">Cloudflare Pages</font> から静的配信しています。<br>
-　日記は Markdown で書いてビルド時にHTMLにしています。<br>
+　見た目はこんな感じですが中身は <font color="#00FFFF">Cloudflare Workers + Hono</font> で、毎回サーバーでHTMLを作って返しています。アクセスカウンターは Durable Objects で本当に数えてます。<br>
+　日記は D1 に入れてます。<a href="#"><font color="#000080">詳しくはこちら</font></a><br>
 　今後ともよろしくお願い致します。</b></font><br>
 <br>
 <font color="#FFCC00" size="5"><b>2026.12.15（火）　Claude Code を使ってみた</b></font><br>
@@ -79,20 +78,20 @@ a:hover { color: #FF0000; }
 </div>
 
 <!-- ===================== Layer4 作品 ===================== -->
-<div style="width : 760px;top : 1020px;left : 319px;
+<div style="width : 760px;top : 985px;left : 333px;
 	position : absolute;
 	z-index : 4;
 	visibility : visible;
 " id="Layer4"><a name="sakuhin"></a><img src="img/logo_sakuhin.gif" border="0" alt="作品のご紹介"><br>
 <img src="img/anim_chumoku.gif" width="181" height="37" border="0" alt="注目の新作"><br>
-  <table border="1" cellspacing="0" cellpadding="2" bgcolor="#000080">
+  <table border="1" cellspacing="0" cellpadding="2" bgcolor="#000080" width="790">
     <tbody>
       <tr>
         <td width="757" style="text-align : center;" align="center"><a href="#"><img src="img/works_portfolio.jpg" width="188" height="113" border="0"></a><a name="mycom" href="#"><img src="img/works_mycom.jpg" width="188" height="113" border="0"></a><a href="#"><img src="img/works_bot.jpg" width="188" height="113" border="0"></a><a href="#"><img src="img/works_cli.jpg" width="168" height="113" border="0"></a></td>
       </tr>
       <tr>
         <td><font color="#FFFF99" size="3"><b>
-        ★このホームページ　　　React + Vite で作成。平成風です。<br>
+        ★このホームページ　　　Workers + Hono で作成。平成風です。<br>
         ★マイコンカー　　　　　ライントレース。県大会に出ました。<br>
         ★ＡＩチャットbot　　　 Claude API を使った Discord bot<br>
         ★fuwa-cli　　　　　　　 npm で公開中の小さいCLIツール</b></font></td>
@@ -106,15 +105,15 @@ a:hover { color: #FF0000; }
 	position : absolute;
 	z-index : 5;
 	visibility : visible;
-" id="Layer5"><a name="jiko"></a><img src="img/logo_annai.gif" border="0" alt="管理人のご案内"><br>
+" id="Layer5"><a name="jiko"></a><img src="img/logo_annai.gif" border="0" alt="管理人のご案内" align="right"><br>
   <table border="0" cellpadding="5" cellspacing="0">
     <tbody>
       <tr>
-        <td valign="top"><img src="img/kanrinin.jpg" border="2" width="180" height="180"><br>
+        <td valign="top"><img src="img/kanrinin.jpg" border="2" width="180" height="128"><br>
         <font color="#FFFF00"><strong>管理人　ＦＵＷＡ<br>
         担当　Ｗｅｂほか全部<br>
         趣味　はんだ付け</strong></font></td>
-        <td valign="top"><font color="#FFCC00" size="6">ふわーりあーりあんのご案内</font><br>
+        <td valign="top"><font color="#FFCC00" size="6" face="ＤＨＰ平成ゴシックW5">ふわーりあーりあんのご案内</font><br>
         <font color="#FFFF99" size="4"><strong>
         マイコンカーとWeb制作が好きな学生です。<br>
         フルスタックエンジニアを目指して勉強中です。<br>
@@ -127,7 +126,7 @@ a:hover { color: #FF0000; }
         　　React・Next.js・Vite・Tailwind CSS<br>
         <br>
         ■バックエンド<br>
-        　　Hono・Node.js・Bun・PostgreSQL<br>
+        　　Hono・Node.js・Bun・PostgreSQL・Cloudflare Workers<br>
         <br>
         ■その他<br>
         　　Git・Docker・Cloudflare・Claude Code 等々</strong></font><br>
@@ -136,7 +135,8 @@ a:hover { color: #FF0000; }
     </tbody>
   </table>
   <a name="link"></a>
-  <font color="#ffffff" size="2"><b>※当サイトの画像・文章の無断転載はご遠慮下さい</b></font>
+  <font color="#ffffff" size="2"><b>※当サイトの画像・文章の無断転載はご遠慮下さい</b></font><br>
+  <font color="#C0C0C0" size="2">窶ｻ縺薙・繝壹・繧ｸ縺ｯ譁・ｭ怜喧縺代＠縺ｾ縺帙ｓ縲ゅ♀縺九＠縺・凾縺ｯ陦ｨ遉ｺ竊偵お繝ｳ繧ｳ繝ｼ繝俄・閾ｪ蜍暮∈謚槭↓縺励※縺ｭ</font>
 </div>
 
 <!-- ===================== ヘッダー ===================== -->
@@ -144,7 +144,7 @@ a:hover { color: #FF0000; }
   <table border="0" cellspacing="0" cellpadding="0" id="HPB_LAYOUT_H">
     <tbody>
       <tr>
-        <td style="color : #ffffff;background-color : #000000;text-align : center;" height="150" width="953" align="center"><img src="img/title.gif" border="0"> <br>
+        <td style="color : #ffffff;background-color : #000000;text-align : center;" height="150" width="953" align="center"><img src="img/title.gif" width="600" height="88" border="0"> <br>
         　　　　　<img src="img/sub.gif" border="0" alt="Web制作とマイコンカーを楽しく"><br>
         <img src="img/notice.gif" width="330" height="16" border="0" alt="リンクフリーです"><br>
         </td>

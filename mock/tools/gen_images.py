@@ -58,6 +58,10 @@ def wallpaper():
         x, y = random.randrange(2, w - 2), random.randrange(2, h - 2)
         for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
             px[x + dx, y + dy] = (255, 255, 204)
+    # つなぎ目がうっすら見える（シームレスになってない壁紙）
+    for i in range(w):
+        px[i, h - 1] = (0, 0, 136)
+        px[w - 1, i] = (51, 51, 255)
     save_gif(img, "kabe.gif")
 
 
