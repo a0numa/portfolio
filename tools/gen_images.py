@@ -1,14 +1,14 @@
 """
-モック用の「ホームページビルダーで作ったっぽい」GIF/JPEG素材を生成する。
+サイト用の「ホームページビルダーで作ったっぽい」GIF/JPEG素材を生成して public/img に書き出す。
 アンチエイリアスなし・少ない色数・ベタな影でわざとガタガタにしている。
 
-  python3 mock/tools/gen_images.py
+  python3 tools/gen_images.py   （IPA Pゴシックが必要）
 """
 import random
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-OUT = Path(__file__).resolve().parent.parent / "img"
+OUT = Path(__file__).resolve().parent.parent / "public" / "img"
 OUT.mkdir(exist_ok=True)
 FONT = "/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf"
 random.seed(19)
@@ -211,10 +211,145 @@ def shots():
         img.save(OUT / name, quality=12)  # わざと汚く
 
 
+# ---------------------------------------------------------------- ピカピカ追加分
+NIJI = [(255, 0, 0), (255, 153, 0), (255, 255, 0), (0, 255, 0), (0, 255, 255), (0, 0, 255), (204, 0, 255)]
+
+
+def save_anim(frames, name, duration, transparent_key=None):
+    ps = []
+    for f in frames:
+        p = f.convert("P", palette=Image.ADAPTIVE, colors=32)
+        ps.append(p)
+    kw = {}
+    if transparent_key is not None:
+        # 透過色を各フレームのパレットで探す（最初のフレーム基準）
+        pal = ps[0].getpalette()
+        for i in range(len(pal) // 3):
+            if tuple(pal[i * 3:i * 3 + 3]) == transparent_key:
+                kw["transparency"] = i
+                break
+    ps[0].save(OUT / name, save_all=True, append_images=ps[1:], duration=duration, loop=0, disposal=2, **kw)
+
+
+def wallpaper_niji():
+    """虹色の横じま壁紙。わざとグラデーションにせずベタ塗りの帯＋境目にディザ"""
+    band = 18
+    w, h = 16, band * len(NIJI)
+    img = Image.new("RGB", (w, h))
+    px = img.load()
+    for y in range(h):
+        i = y // band
+        c = NIJI[i]
+        nxt = NIJI[(i + 1) % len(NIJI)]
+        for x in range(w):
+            # 帯の下3pxだけ市松ディザで次の色と混ぜる
+            if y % band >= band - 3 and (x + y) % 2 == 0:
+                px[x, y] = nxt
+            else:
+                px[x, y] = c
+    # つなぎ目
+    for y in range(h):
+        px[w - 1, y] = tuple(min(255, v + 60) for v in px[w - 1, y])
+    save_gif(img, "kabe_niji.gif")
+
+
+def title_anim():
+    """タイトルロゴの色がぐるぐる変わる"""
+    frames = []
+    cycle = [(255, 255, 0), (255, 153, 0), (255, 0, 255), (0, 255, 255), (0, 255, 0)]
+    for k in range(len(cycle)):
+        bands = [cycle[(k + j) % len(cycle)] for j in range(4)]
+        img, _ = banded_text("ふわーりあーりあんの部屋", 60, bands, ((255, 0, 0), 3), (0, 0, 255), 5, bg=(0, 0, 0))
+        frames.append(img)
+    save_anim(frames, "title.gif", 220)
+
+
+def kirakira():
+    """4方向にのびるキラキラ（透過）"""
+    key = (1, 2, 3)
+    frames = []
+    sizes = [2, 6, 10, 6, 2, 0]
+    for i, r in enumerate(sizes):
+        img = Image.new("RGB", (24, 24), key)
+        d = ImageDraw.Draw(img)
+        c = [(255, 255, 255), (255, 255, 0), (255, 255, 255), (0, 255, 255), (255, 255, 255), key][i]
+        if r:
+            d.line([(12 - r, 12), (12 + r, 12)], fill=c)
+            d.line([(12, 12 - r), (12, 12 + r)], fill=c)
+            if r > 4:
+                d.line([(9, 9), (15, 15)], fill=c)
+                d.line([(9, 15), (15, 9)], fill=c)
+            d.point((12, 12), fill=(255, 255, 255))
+        frames.append(img)
+    save_anim(frames, "kira.gif", 120, transparent_key=key)
+    # タイミングずらし版
+    save_anim(frames[3:] + frames[:3], "kira2.gif", 150, transparent_key=key)
+
+
+def line_niji():
+    """虹色のライン素材（流れる）"""
+    w, h = 600, 8
+    frames = []
+    for k in range(7):
+        img = Image.new("RGB", (w, h))
+        d = ImageDraw.Draw(img)
+        seg = 20
+        for x in range(0, w + seg, seg):
+            c = NIJI[((x // seg) + k) % len(NIJI)]
+            d.rectangle([x, 0, x + seg - 1, h - 1], fill=c)
+        d.line([(0, 0), (w, 0)], fill=(255, 255, 255))
+        frames.append(img)
+    save_anim(frames, "line_niji.gif", 90)
+
+
+def digits():
+    """カウンター用の数字（緑のデジタル数字っぽく）"""
+    for n in range(10):
+        img = Image.new("RGB", (15, 22), (0, 0, 0))
+        d = jag(ImageDraw.Draw(img))
+        d.rectangle([0, 0, 14, 21], outline=(80, 80, 80))
+        d.text((3, 1), str(n), font=font(18), fill=(0, 255, 0))
+        save_gif(img, f"d{n}.gif")
+
+
+def small_icons():
+    # UP!
+    frames = []
+    for bg, fg in [((0, 204, 0), (255, 255, 255)), ((255, 255, 0), (255, 0, 0))]:
+        img = Image.new("RGB", (28, 15), bg)
+        d = jag(ImageDraw.Draw(img))
+        d.text((3, 1), "UP!", font=font(12), fill=fg)
+        frames.append(img)
+    save_anim(frames, "up.gif", 350)
+    # ▶ の点滅矢印
+    key = (1, 2, 3)
+    frames = []
+    for c in [(255, 0, 0), (255, 255, 0), key]:
+        img = Image.new("RGB", (14, 14), key)
+        d = ImageDraw.Draw(img)
+        d.polygon([(2, 1), (12, 7), (2, 13)], fill=c)
+        frames.append(img)
+    save_anim(frames, "yaji.gif", 250, transparent_key=key)
+    # キリ番おめでとう
+    frames = []
+    for bg, fg in [((255, 0, 255), (255, 255, 0)), ((255, 255, 0), (255, 0, 255)), ((0, 255, 255), (255, 0, 0))]:
+        img = Image.new("RGB", (220, 30), bg)
+        d = jag(ImageDraw.Draw(img))
+        d.text((8, 4), "キリ番おめでとう！！", font=font(20), fill=fg)
+        frames.append(img)
+    save_anim(frames, "kiriban.gif", 200)
+
+
 if __name__ == "__main__":
     wallpaper()
+    wallpaper_niji()
     logos()
     buttons()
     anims()
     shots()
+    title_anim()
+    kirakira()
+    line_niji()
+    digits()
+    small_icons()
     print("done:", sorted(p.name for p in OUT.iterdir()))
