@@ -1,10 +1,10 @@
-import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 
 export type Kabe = "niji" | "ao";
 
-export const KABE: Record<Kabe, { file: string; bg: string; label: string }> = {
-  niji: { file: "/img/kabe_niji.gif", bg: "#FF00FF", label: "虹" },
+/** 虹は流して動かすので、背景画像ではなく public/style.css の body.niji で描く */
+export const KABE: Record<Kabe, { file?: string; bg: string; label: string }> = {
+  niji: { bg: "#FF00FF", label: "虹" },
   ao: { file: "/img/kabe.gif", bg: "#0000FF", label: "青" },
 };
 
@@ -21,18 +21,30 @@ export function Shell(props: { title: string; kabe: Kabe; children: Child }) {
         <meta name="Description" content="マイコンカーとWeb制作の個人ホームページ　日記・作品紹介" />
         <meta name="viewport" content="width=1100" />
         <title>{props.title}</title>
-        <style type="text/css">{raw(`
-<!--
-body { font-family: "ＭＳ Ｐゴシック", "MS PGothic", "IPA Pゴシック", sans-serif; margin: 8px; }
-a:hover { color: #FF0000; }
-p { margin: 0 0 6px 0; }
--->
-`)}</style>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        {/* ＭＳ Ｐゴシックが入っていない PC 用の、よく似たフォント。太字はわざと読み込まず、ブラウザに雑に太らせる */}
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+        <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic&display=swap" />
+        <link rel="stylesheet" type="text/css" href="/style.css" />
       </head>
-      <body bgcolor={k.bg} text="#FFFF99" link="#00FFFF" vlink="#FF99FF" alink="#FF0000" background={k.file}>
+      <body class={props.kabe} bgcolor={k.bg} text="#FFFF99" link="#00FFFF" vlink="#FF99FF" alink="#FF0000" background={k.file}>
+        <Kakukaku />
         {props.children}
       </body>
     </html>
+  );
+}
+
+/** 文字のふちの半透明なところをなくして、昔の Windows みたいなギザギザにするフィルター（public/style.css の font から使う） */
+function Kakukaku() {
+  return (
+    <svg width="0" height="0" style="position : absolute;" aria-hidden="true">
+      <filter id="kakukaku" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncA type="discrete" tableValues="0 1" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
   );
 }
 
@@ -59,38 +71,76 @@ export function Layer(props: {
   );
 }
 
-/** 黒いヘッダー帯と、レイアウト用の空っぽのテーブル */
-export function Header(props: { height: number }) {
+/** 黒いヘッダー帯 */
+export function Header() {
+  return (
+    <div align="center">
+      <table border={0} cellspacing={0} cellpadding={0} id="HPB_LAYOUT_H">
+        <tbody>
+          <tr>
+            <td style="color : #ffffff;background-color : #000000;text-align : center;" height="150" width="953" align="center">
+              <a href="/" target="_top">
+                <img src="/img/title.gif" width="600" height="88" border="0" alt="ふわーりあーりあんの部屋" />
+              </a>{" "}
+              <br />
+              {"　　　　　"}<img src="/img/sub.gif" border="0" alt="Web制作とマイコンカーを楽しく" />
+              <br />
+              <img src="/img/notice.gif" width="330" height="16" border="0" alt="リンクフリーです" />
+              <br />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** 上からふってくる星 [左から何%, 大きさpx, 何秒でおちるか, 何秒ずらすか] */
+const HOSHI = [
+  [6, 24, 13, 0],
+  [15, 40, 9, 5],
+  [24, 18, 17, 9],
+  [33, 32, 11, 2],
+  [42, 24, 15, 12],
+  [51, 44, 10, 7],
+  [60, 20, 18, 3],
+  [69, 34, 12, 10],
+  [78, 26, 14, 6],
+  [87, 42, 9, 1],
+  [96, 22, 16, 13],
+  [104, 30, 11, 8],
+];
+
+/** 足あとの数。12秒（style.css の aruku）で画面の左から右まで歩く */
+const ASHI = 20;
+
+/** 画面にかぶさって動くもの。クリックのじゃまはしない */
+export function Nigiyaka() {
   return (
     <>
-      <div align="center">
-        <table border={0} cellspacing={0} cellpadding={0} id="HPB_LAYOUT_H">
-          <tbody>
-            <tr>
-              <td style="color : #ffffff;background-color : #000000;text-align : center;" height="150" width="953" align="center">
-                <a href="/" target="_top">
-                  <img src="/img/title.gif" width="600" height="88" border="0" alt="ふわーりあーりあんの部屋" />
-                </a>{" "}
-                <br />
-                {"　　　　　"}<img src="/img/sub.gif" border="0" alt="Web制作とマイコンカーを楽しく" />
-                <br />
-                <img src="/img/notice.gif" width="330" height="16" border="0" alt="リンクフリーです" />
-                <br />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div align="center">
-        <table width="979" cellpadding={0} cellspacing={0} id="HPB_LAYOUTTABLE_06">
-          <tbody>
-            <tr>
-              <td width="175" height={props.height}></td>
-              <td width="804" height={props.height}>&nbsp;</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      {HOSHI.map(([left, size, sec, delay], i) => (
+        <img
+          class="hoshi"
+          src={i % 2 ? "/img/kira2.gif" : "/img/kira.gif"}
+          width={size}
+          height={size}
+          alt=""
+          style={`left : ${left}%;animation-duration : ${sec}s;animation-delay : -${delay}s;`}
+        />
+      ))}
+      {Array.from({ length: ASHI }, (_, i) => (
+        <img
+          class="ashi"
+          src="/img/ashi.gif"
+          width="40"
+          height="20"
+          alt=""
+          style={
+            `left : ${(i * 100) / ASHI}%;bottom : ${i % 2 ? 8 : 34}px;animation-delay : ${i * 0.45}s;` +
+            (i % 2 ? "transform : scaleY(-1);" : "")
+          }
+        />
+      ))}
     </>
   );
 }
@@ -120,8 +170,8 @@ export function Counter(props: { n: number }) {
   const s = String(props.n).padStart(6, "0");
   return (
     <>
-      {[...s].map((d) => (
-        <img src={`/img/d${d}.gif`} width="15" height="22" border="0" alt={d} />
+      {[...s].map((d, i) => (
+        <img class="pyon" style={`--i : ${i}`} src={`/img/d${d}.gif`} width="15" height="22" border="0" alt={d} />
       ))}
     </>
   );
