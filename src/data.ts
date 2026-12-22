@@ -2,7 +2,6 @@
 
 export const profile = {
   name: "ふわーりあーりあん",
-  initials: "ＦＵＷＡ",
   birth: { month: 10, day: 18, year: 2006 },
   github: "https://github.com/a0numa",
   x: "https://x.com/iPhonedakedayo",
@@ -24,8 +23,5 @@ export type Work = { img: string; w: number; name: string; desc: string };
 
 // 作品は準備中（D1 で管理する予定）
 export const works: Work[] = [];
-
-// 日記・作品がないときに出す「最終更新日」
-export const SITE_UPDATED = "2026-12-22";
 
 export const stack = ["Cloudflare Workers", "Hono・TypeScript", "Durable Objects", "Vite"];

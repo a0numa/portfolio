@@ -2,10 +2,7 @@ import { raw } from "hono/html";
 import { Header, Junbi, Kirakira, Layer, Nigiyaka, Shell, type Kabe } from "../components/Shell";
 import { Side } from "../components/Side";
 import { diaries, heiseiDate, shortDate } from "../content";
-import { profile, SITE_UPDATED, works } from "../data";
-
-const MOJIBAKE =
-  "窶ｻ縺薙・繝壹・繧ｸ縺ｯ譁・ｭ怜喧縺代＠縺ｾ縺帙ｓ縲ゅ♀縺九＠縺・凾縺ｯ陦ｨ遉ｺ竊偵お繝ｳ繧ｳ繝ｼ繝俄・閾ｪ蜍暮∈謚槭↓縺励※縺ｭ";
+import { profile, works } from "../data";
 
 export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
   const latest = diaries.slice(0, 3);
@@ -74,12 +71,12 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
         <table border={0} cellpadding={5} cellspacing={0} bgcolor="#000080" width="740">
           <tbody>
             <tr>
-              <td valign="top" width="190">
+              <td valign="top" width="215" nowrap>
                 <img class="guru" src="/img/kanrinin.jpg" border="2" width="180" height="128" />
                 <br />
                 <font color="#FFFF00">
                   <strong>
-                    管理人　{profile.initials}
+                    管理人　{profile.name}
                     <br />
                     担当　Ｗｅｂほか全部
                     <br />
@@ -88,7 +85,7 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
                 </font>
               </td>
               <td valign="top">
-                <font class="nijimoji" size="6" face="ＤＨＰ平成ゴシックW5">
+                <font class="nijimoji" size="6">
                   {profile.name}のご案内
                 </font>
                 <br />
@@ -179,20 +176,6 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
 
         <img src="/img/line_niji.gif" width="600" height="8" border="0" />
         <br />
-        <div class="fuchi">
-          <font color="#ffffff" size="2">
-            <b>※当サイトの画像・文章の無断転載はご遠慮下さい</b>
-          </font>
-          <br />
-          <font color="#ffffff" size="2">
-            <b>最終更新日：{(diaries[0]?.date ?? SITE_UPDATED).replaceAll("-", "/")}</b>
-          </font>{" "}
-          <img src="/img/up.gif" width="28" height="15" border="0" />
-          <br />
-          <font color="#C0C0C0" size="2">
-            {MOJIBAKE}
-          </font>
-        </div>
         <br />
         <br />
       </Layer>

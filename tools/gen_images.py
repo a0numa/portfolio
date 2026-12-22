@@ -269,14 +269,6 @@ def digits():
 
 
 def small_icons():
-    # UP!
-    frames = []
-    for bg, fg in [((0, 204, 0), (255, 255, 255)), ((255, 255, 0), (255, 0, 0))]:
-        img = Image.new("RGB", (28, 15), bg)
-        d = jag(ImageDraw.Draw(img))
-        d.text((3, 1), "UP!", font=font(12), fill=fg)
-        frames.append(img)
-    save_anim(frames, "up.gif", 350)
     # ▶ の点滅矢印
     key = (1, 2, 3)
     frames = []
