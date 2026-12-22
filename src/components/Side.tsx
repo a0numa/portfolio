@@ -5,7 +5,7 @@ import { Youkoso } from "./Youkoso";
 const MENU = [
   ["/diary", "btn_nikki.gif", "日記"],
   ["/#jiko", "btn_jiko.gif", "自己紹介"],
-  ["/#sakuhin", "btn_sakuhin.gif", "作品集"],
+  ["/works", "btn_sakuhin.gif", "作品集"],
 ];
 
 /** 左の「使用技術」箱とボタン列（Layer1 / Layer2） */

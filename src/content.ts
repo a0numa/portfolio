@@ -8,17 +8,25 @@ export type Diary = {
   html: string;
 };
 
-// src/content/diary/*.md をビルド時に取り込む
-const files = import.meta.glob<string>("./content/diary/*.md", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+export type Work = {
+  slug: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  desc?: string; // 一覧に出すひとこと
+  img?: string; // public/img/ に置いた画像のファイル名
+  url?: string; // 作品そのものへのリンク
+  html: string;
+};
 
-function parse(path: string, src: string): Diary {
+// src/content/ の Markdown をビルド時に取り込む
+const diaryFiles = import.meta.glob<string>("./content/diary/*.md", { query: "?raw", import: "default", eager: true });
+const workFiles = import.meta.glob<string>("./content/works/*.md", { query: "?raw", import: "default", eager: true });
+
+/** ファイル名を slug に、--- で囲まれた「名前: 値」を meta に、残りを HTML にする */
+function parse(path: string, src: string) {
   const slug = path.split("/").pop()!.replace(/\.md$/, "");
   const m = src.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  const meta: Record<string, string> = {};
+  const meta: Record<string, string | undefined> = {};
   let body = src;
   if (m) {
     for (const line of m[1].split("\n")) {
@@ -28,19 +36,32 @@ function parse(path: string, src: string): Diary {
     body = m[2];
   }
   return {
+    meta,
     slug,
     title: meta.title ?? slug,
     date: meta.date ?? "1999-07-31",
-    weather: meta.weather,
     html: marked.parse(body, { async: false }),
   };
 }
 
-export const diaries: Diary[] = Object.entries(files)
-  .map(([p, src]) => parse(p, src))
-  .sort((a, b) => b.date.localeCompare(a.date));
+const newestFirst = (a: { date: string }, b: { date: string }) => b.date.localeCompare(a.date);
+
+export const diaries: Diary[] = Object.entries(diaryFiles)
+  .map(([p, src]) => {
+    const { meta, ...rest } = parse(p, src);
+    return { ...rest, weather: meta.weather };
+  })
+  .sort(newestFirst);
+
+export const works: Work[] = Object.entries(workFiles)
+  .map(([p, src]) => {
+    const { meta, ...rest } = parse(p, src);
+    return { ...rest, desc: meta.desc, img: meta.img, url: meta.url };
+  })
+  .sort(newestFirst);
 
 export const findDiary = (slug: string) => diaries.find((d) => d.slug === slug);
+export const findWork = (slug: string) => works.find((w) => w.slug === slug);
 
 const YOUBI = ["日", "月", "火", "水", "木", "金", "土"];
 

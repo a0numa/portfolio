@@ -1,4 +1,4 @@
-// プロフィールと作品。ここを書き換えればページに反映される
+// プロフィール。ここを書き換えればページに反映される
 
 export const profile = {
   name: "ふわーりあーりあん",
@@ -19,11 +19,6 @@ export const profile = {
   ],
   hamatteru: ["Claude Code", "Tailwind CSS v4", "キーボード自作"],
 };
-
-export type Work = { img: string; w: number; name: string; desc: string };
-
-// 作品は準備中（D1 で管理する予定）
-export const works: Work[] = [];
 
 // 日記・作品がないときに出す「最終更新日」
 export const SITE_UPDATED = "2026-12-22";

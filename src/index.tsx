@@ -4,10 +4,11 @@ import { getCookie, setCookie } from "hono/cookie";
 import type { JSX } from "hono/jsx/jsx-runtime";
 import { Counter, isKiriban } from "./counter";
 import { KABE, type Kabe } from "./components/Shell";
-import { findDiary } from "./content";
+import { findDiary, findWork } from "./content";
 import { DiaryList, DiaryPage } from "./pages/Diary";
 import { NotFound } from "./pages/NotFound";
 import { Top } from "./pages/Top";
+import { WorkList, WorkPage } from "./pages/Works";
 
 export { Counter };
 
@@ -39,6 +40,14 @@ app.get("/diary/:slug", async (c) => {
   const diary = findDiary(c.req.param("slug"));
   if (!diary) return page(c, <NotFound />, 404);
   return page(c, <DiaryPage {...await common(c)} diary={diary} />);
+});
+
+app.get("/works", async (c) => page(c, <WorkList {...await common(c)} />));
+
+app.get("/works/:slug", async (c) => {
+  const work = findWork(c.req.param("slug"));
+  if (!work) return page(c, <NotFound />, 404);
+  return page(c, <WorkPage {...await common(c)} work={work} />);
 });
 
 // 壁紙きりかえ
