@@ -1,5 +1,5 @@
 import { raw } from "hono/html";
-import { Header, Junbi, Kirakira, Layer, Shell, type Kabe } from "../components/Shell";
+import { Header, Junbi, Kirakira, Layer, Nigiyaka, Shell, type Kabe } from "../components/Shell";
 import { Side } from "../components/Side";
 import { diaries, heiseiDate, type Diary } from "../content";
 
@@ -10,11 +10,11 @@ export function DiaryList(props: Common) {
   return (
     <Shell title="ふわーりの日記　過去ログ" kabe={props.kabe}>
       <Side {...props} />
-      <Layer id={3} top={300} left={306} width={753}>
-        <img src="/img/logo_nikki.gif" width="420" height="44" border="0" alt="ふわーりの日記" />
+      <Layer id={3} top={185} left={306} width={753}>
+        <img class="yurayura" src="/img/logo_nikki.gif" width="420" height="44" border="0" alt="ふわーりの日記" />
         <img src="/img/kira.gif" width="24" height="24" border="0" />
         <br />
-        <font color="#FFFFFF" size="4">
+        <font class="fuchi" color="#FFFFFF" size="4">
           <b>過去ログ（全{diaries.length}件）</b>
         </font>
         <br />
@@ -61,7 +61,8 @@ export function DiaryList(props: Common) {
         </a>
       </Layer>
       <Kirakira />
-      <Header height={1300} />
+      <Nigiyaka />
+      <Header />
     </Shell>
   );
 }
@@ -75,8 +76,8 @@ export function DiaryPage(props: Common & { diary: Diary }) {
   return (
     <Shell title={`${d.title}　〜ふわーりの日記〜`} kabe={props.kabe}>
       <Side {...props} />
-      <Layer id={3} top={300} left={306} width={753}>
-        <img src="/img/logo_nikki.gif" width="420" height="44" border="0" alt="ふわーりの日記" />
+      <Layer id={3} top={185} left={306} width={753}>
+        <img class="yurayura" src="/img/logo_nikki.gif" width="420" height="44" border="0" alt="ふわーりの日記" />
         <br />
         <img src="/img/line_niji.gif" width="600" height="8" border="0" />
         <br />
@@ -114,7 +115,8 @@ export function DiaryPage(props: Common & { diary: Diary }) {
         </font>
       </Layer>
       <Kirakira />
-      <Header height={1300} />
+      <Nigiyaka />
+      <Header />
     </Shell>
   );
 }

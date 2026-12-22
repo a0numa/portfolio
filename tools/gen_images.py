@@ -1,5 +1,5 @@
 """
-サイト用の「ホームページビルダーで作ったっぽい」GIF/JPEG素材を生成して public/img に書き出す。
+サイト用の「ホームページビルダーで作ったっぽい」GIF素材を生成して public/img に書き出す。
 アンチエイリアスなし・少ない色数・ベタな影でわざとガタガタにしている。
 
   python3 tools/gen_images.py   （IPA Pゴシックが必要）
@@ -116,7 +116,6 @@ def logos():
         ("logo_nikki.gif", "★ふわーりの日記★", [(255, 153, 255), (255, 102, 204), (255, 0, 153)], (255, 255, 255)),
         ("logo_sakuhin.gif", "◆作品のご紹介◆", [(0, 255, 255), (0, 204, 255), (0, 153, 255)], (255, 255, 0)),
         ("logo_annai.gif", "■管理人のご案内■", [(255, 255, 153), (255, 255, 0), (255, 204, 0)], (255, 0, 0)),
-        ("logo_yotei.gif", "２７年１月の更新予定はこちら", [(255, 255, 255), (204, 255, 204), (153, 255, 153)], (0, 128, 0)),
     ]
     for name, text, bands, outline in sections:
         img, key = banded_text(text, 34, bands, (outline, 2), (0, 0, 0), 3)
@@ -145,9 +144,8 @@ def buttons():
         ("btn_jiko.gif", "自己紹介", (255, 102, 0), (255, 204, 153), (153, 51, 0)),
         ("btn_nikki.gif", "日記", (255, 0, 153), (255, 153, 204), (128, 0, 64)),
         ("btn_sakuhin.gif", "作品集", (0, 153, 0), (153, 255, 153), (0, 64, 0)),
-        ("btn_mycom.gif", "ﾏｲｺﾝｶｰ", (153, 0, 204), (204, 153, 255), (64, 0, 102)),
         ("btn_github.gif", "GitHub", (64, 64, 64), (192, 192, 192), (0, 0, 0)),
-        ("btn_x.gif", "X(旧Twitter)", (0, 153, 204), (153, 221, 255), (0, 51, 102)),
+        ("btn_x.gif", "Twitter(旧X)", (0, 153, 204), (153, 221, 255), (0, 51, 102)),
     ]
     for name, text, base, light, dark in specs:
         save_gif(bevel_button(text, 105, 33, base, light, dark), name)
@@ -179,36 +177,16 @@ frames_spec_text = {
 def anims():
     anim("anim_chumoku.gif", [((255, 0, 0), (255, 255, 0)), ((255, 255, 0), (255, 0, 0))], 181, 37, 24)
     anim("anim_new.gif", [((255, 0, 0), (255, 255, 255)), ((0, 0, 255), (255, 255, 0))], 34, 15, 12, 300)
-    # まるいやつ
+    # まるいやつ（角は透過）
+    key = (1, 2, 3)
     frames = []
-    for i, (bg, fg) in enumerate([((255, 102, 0), (255, 255, 0)), ((255, 255, 0), (255, 0, 0)), ((0, 204, 0), (255, 255, 255))]):
-        img = Image.new("RGB", (60, 60), (0, 0, 204))
+    for bg, fg in [((255, 102, 0), (255, 255, 0)), ((255, 255, 0), (255, 0, 0)), ((0, 204, 0), (255, 255, 255))]:
+        img = Image.new("RGB", (60, 60), key)
         d = jag(ImageDraw.Draw(img))
-        d.ellipse([2, 2, 57, 57], fill=bg, outline=(0, 0, 0), width=2)
-        f = font(13)
-        d.text((8, 22), "ようこそ", font=f, fill=fg)
-        frames.append(img.convert("P", palette=Image.ADAPTIVE, colors=8))
-    frames[0].save(OUT / "anim_youkoso.gif", save_all=True, append_images=frames[1:], duration=350, loop=0)
-
-
-# ---------------------------------------------------------------- 作品写真（低画質JPEG）
-def shots():
-    specs = [
-        ("works_portfolio.jpg", "ふわーりの部屋", (0, 0, 204), (255, 255, 0)),
-        ("works_mycom.jpg", "ﾏｲｺﾝｶｰ 2026", (40, 40, 40), (0, 255, 0)),
-        ("works_bot.jpg", "AIチャットbot", (240, 240, 240), (0, 0, 0)),
-        ("works_cli.jpg", "$ npx fuwa-cli", (0, 0, 0), (0, 255, 0)),
-    ]
-    for name, title, bg, fg in specs:
-        img = Image.new("RGB", (188, 113), (192, 192, 192))
-        d = ImageDraw.Draw(img)
-        d.rectangle([0, 0, 187, 14], fill=(0, 0, 128))
-        d.text((4, 1), "ブラウザ", font=font(11), fill=(255, 255, 255))
-        d.rectangle([3, 17, 184, 109], fill=bg)
-        d.text((10, 30), title, font=font(18), fill=fg)
-        for i in range(4):
-            d.rectangle([10, 60 + i * 11, 10 + random.randint(60, 160), 65 + i * 11], fill=fg)
-        img.save(OUT / name, quality=12)  # わざと汚く
+        d.ellipse([2, 2, 57, 57], fill=bg, outline=(102, 0, 102), width=2)  # 黒は透過色とつぶれる
+        d.text((8, 22), "ようこそ", font=font(13), fill=fg)
+        frames.append(img)
+    save_anim(frames, "anim_youkoso.gif", 350, transparent_key=key)
 
 
 # ---------------------------------------------------------------- ピカピカ追加分
@@ -216,41 +194,19 @@ NIJI = [(255, 0, 0), (255, 153, 0), (255, 255, 0), (0, 255, 0), (0, 255, 255), (
 
 
 def save_anim(frames, name, duration, transparent_key=None):
-    ps = []
-    for f in frames:
-        p = f.convert("P", palette=Image.ADAPTIVE, colors=32)
-        ps.append(p)
+    # 全フレームで同じパレットを使う（別々だと、2枚目以降で透過色がずれて黒い四角になる）
+    w, h = frames[0].size
+    sheet = Image.new("RGB", (w, h * len(frames)))
+    for i, f in enumerate(frames):
+        sheet.paste(f, (0, h * i))
+    pal = sheet.convert("P", palette=Image.ADAPTIVE, colors=64)
+    ps = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
     kw = {}
     if transparent_key is not None:
-        # 透過色を各フレームのパレットで探す（最初のフレーム基準）
-        pal = ps[0].getpalette()
-        for i in range(len(pal) // 3):
-            if tuple(pal[i * 3:i * 3 + 3]) == transparent_key:
-                kw["transparency"] = i
-                break
-    ps[0].save(OUT / name, save_all=True, append_images=ps[1:], duration=duration, loop=0, disposal=2, **kw)
-
-
-def wallpaper_niji():
-    """虹色の横じま壁紙。わざとグラデーションにせずベタ塗りの帯＋境目にディザ"""
-    band = 18
-    w, h = 16, band * len(NIJI)
-    img = Image.new("RGB", (w, h))
-    px = img.load()
-    for y in range(h):
-        i = y // band
-        c = NIJI[i]
-        nxt = NIJI[(i + 1) % len(NIJI)]
-        for x in range(w):
-            # 帯の下3pxだけ市松ディザで次の色と混ぜる
-            if y % band >= band - 3 and (x + y) % 2 == 0:
-                px[x, y] = nxt
-            else:
-                px[x, y] = c
-    # つなぎ目
-    for y in range(h):
-        px[w - 1, y] = tuple(min(255, v + 60) for v in px[w - 1, y])
-    save_gif(img, "kabe_niji.gif")
+        rgb = pal.getpalette()
+        kw["transparency"] = next(i for i in range(len(rgb) // 3) if tuple(rgb[i * 3:i * 3 + 3]) == transparent_key)
+    ps[0].save(OUT / name, save_all=True, append_images=ps[1:], duration=duration, loop=0, disposal=2,
+               optimize=False, **kw)
 
 
 def title_anim():
@@ -352,9 +308,40 @@ def junbi():
     save_anim(frames, "junbi.gif", 600)
 
 
+def ashiato():
+    """画面の下を歩いていく足あと（右向き。反対の足は CSS で上下反転）"""
+    key = (1, 2, 3)
+    img = Image.new("RGB", (40, 20), key)
+    d = ImageDraw.Draw(img)
+    for c, o in [((102, 51, 0), 1), ((255, 204, 51), 0)]:
+        d.ellipse([1 + o, 5 + o, 13 + o, 15 + o], fill=c)    # かかと
+        d.rectangle([8 + o, 7 + o, 22 + o, 13 + o], fill=c)  # 土ふまず
+        d.ellipse([16 + o, 3 + o, 35 + o, 17 + o], fill=c)   # つま先
+    save_gif(img, "ashi.gif", transparent=key)
+
+
+def favicon():
+    """虹色の「ふ」1文字"""
+    n = 256
+    f = ImageFont.truetype(FONT, 250)
+    mask = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(mask)
+    l, t, r, b = d.textbbox((0, 0), "ふ", font=f, stroke_width=10)
+    pos = ((n - (r - l)) // 2 - l, (n - (b - t)) // 2 - t)
+    d.text(pos, "ふ", font=f, fill=255, stroke_width=10)
+    niji = Image.new("RGB", (n, n))
+    nd = ImageDraw.Draw(niji)
+    for y in range(n):
+        k = max(0, min(1, (y - 20) / (n - 40))) * (len(NIJI) - 1)
+        i = min(int(k), len(NIJI) - 2)
+        nd.line([(0, y), (n, y)], fill=tuple(round(p + (q - p) * (k - i)) for p, q in zip(NIJI[i], NIJI[i + 1])))
+    img = niji.convert("RGBA")
+    img.putalpha(mask)
+    img.save(OUT.parent / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+
+
 if __name__ == "__main__":
     wallpaper()
-    wallpaper_niji()
     logos()
     buttons()
     anims()
@@ -364,4 +351,6 @@ if __name__ == "__main__":
     digits()
     small_icons()
     junbi()
+    ashiato()
+    favicon()
     print("done:", sorted(p.name for p in OUT.iterdir()))

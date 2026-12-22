@@ -9,6 +9,7 @@
 |---|---|
 | サーバー | Cloudflare Workers + Hono |
 | HTML | hono/jsx（サーバー側で描画。ブラウザに JS は送らない） |
+| 動き | `public/style.css` の CSS アニメーションと GIF。「ようこそ」は Popover API |
 | 画像 | `public/img/`（Workers Static Assets） |
 | アクセスカウンター | Durable Objects（`src/counter.ts`） |
 | 日記 | `src/content/diary/*.md`（ビルド時に取り込み） |

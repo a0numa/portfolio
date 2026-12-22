@@ -15,7 +15,7 @@ export function NotFound() {
           <a href="/">トップページ</a>からお探し下さい。
         </p>
         <hr />
-        <address>Apache/1.3.27 Server at www.fuwa-room.example Port 80</address>
+        <address>Apache/1.3.27 Server at aoicake.com Port 80</address>
       </body>
     </html>
   );

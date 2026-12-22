@@ -1,8 +1,7 @@
 import { raw } from "hono/html";
-import { Header, Kirakira, Layer, Shell, type Kabe } from "../components/Shell";
+import { Header, Junbi, Kirakira, Layer, Nigiyaka, Shell, type Kabe } from "../components/Shell";
 import { Side } from "../components/Side";
 import { diaries, heiseiDate, shortDate } from "../content";
-import { Junbi } from "../components/Shell";
 import { profile, SITE_UPDATED, works } from "../data";
 
 const MOJIBAKE =
@@ -20,10 +19,12 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
     <Shell title="ふわーりあーりあんの部屋" kabe={props.kabe}>
       <Side counter={props.counter} kiriban={props.kiriban} kabe={props.kabe} />
 
-      {/* ===================== Layer3 日記 ===================== */}
-      <Layer id={3} top={300} left={306} width={753}>
-        <a name="nikki"></a>
-        <img src="/img/logo_nikki.gif" width="420" height="44" border="0" alt="ふわーりの日記" />
+      {/* 日記 → 自己紹介 → 作品 を1つのレイヤーに縦に流す。中身が少なければ勝手に詰まる */}
+      <Layer id={3} top={185} left={306} width={753}>
+        {/* ===================== 日記 ===================== */}
+        <a href="/diary" name="nikki">
+          <img class="yurayura" src="/img/logo_nikki.gif" width="420" height="44" border="0" alt="ふわーりの日記" />
+        </a>
         <img src="/img/kira2.gif" width="24" height="24" border="0" />
         <br />
         <marquee scrollamount="5" bgcolor="#000000" width="700">
@@ -63,57 +64,18 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
             </tr>
           </tbody>
         </table>
-      </Layer>
+        <br />
 
-      {/* ===================== Layer4 作品 ===================== */}
-      <Layer id={4} top={985} left={333} width={760}>
-        <a name="sakuhin"></a>
-        <img src="/img/logo_sakuhin.gif" border="0" alt="作品のご紹介" />
+        {/* ===================== 自己紹介 ===================== */}
+        <a name="jiko"></a>
+        <img class="yurayura" src="/img/logo_annai.gif" border="0" alt="管理人のご案内" />
         <img src="/img/kira.gif" width="24" height="24" border="0" />
         <br />
-        <img src="/img/anim_chumoku.gif" width="181" height="37" border="0" alt="注目の新作" />
-        <br />
-        <table border={1} cellspacing={0} cellpadding={2} bgcolor="#000080" width="790">
+        <table border={0} cellpadding={5} cellspacing={0} bgcolor="#000080" width="740">
           <tbody>
             <tr>
-              <td width="757" align="center" style="text-align : center;">
-                {works.length === 0 && <Junbi what="作品集" />}
-                {works.map((w, i) => (
-                  <a href="#" name={i === 1 ? "mycom" : undefined}>
-                    <img src={`/img/${w.img}`} width={w.w} height="113" border="0" />
-                  </a>
-                ))}
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <font color="#FFFF99" size="3">
-                  <b>
-                    {works.length === 0 && "★Coming Soon..."}
-                    {works.map((w) => (
-                      <>
-                        ★{w.name}　　　　　{w.desc}
-                        <br />
-                      </>
-                    ))}
-                  </b>
-                </font>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </Layer>
-
-      {/* ===================== Layer5 管理人のご案内 ===================== */}
-      <Layer id={5} top={1290} left={319} width={753}>
-        <a name="jiko"></a>
-        <img src="/img/logo_annai.gif" border="0" alt="管理人のご案内" align="right" />
-        <br />
-        <table border={0} cellpadding={5} cellspacing={0}>
-          <tbody>
-            <tr>
-              <td valign="top">
-                <img src="/img/kanrinin.jpg" border="2" width="180" height="128" />
+              <td valign="top" width="190">
+                <img class="guru" src="/img/kanrinin.jpg" border="2" width="180" height="128" />
                 <br />
                 <font color="#FFFF00">
                   <strong>
@@ -126,7 +88,7 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
                 </font>
               </td>
               <td valign="top">
-                <font color="#FFCC00" size="6" face="ＤＨＰ平成ゴシックW5">
+                <font class="nijimoji" size="6" face="ＤＨＰ平成ゴシックW5">
                   {profile.name}のご案内
                 </font>
                 <br />
@@ -150,14 +112,14 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
                     ))}
                   </strong>
                 </font>
-                <font color="#FF6600" size="5">
+                <font size="5">
                   <strong>
                     <a href={profile.github} target="_blank">
                       <font color="#00FFFF">ＧｉｔＨｕｂ</font>
                     </a>
-
+                    <br />
                     <a href={profile.x} target="_blank">
-                      <font color="#00FFFF">Ｘ(旧Twitter)</font>
+                      <font color="#00FFFF">Ｔｗｉｔｔｅｒ(旧Ｘ)</font>
                     </a>
                   </strong>
                 </font>
@@ -165,25 +127,79 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
             </tr>
           </tbody>
         </table>
-        <a name="link"></a>
+        <br />
+
+        {/* ===================== 作品 ===================== */}
+        <a name="sakuhin"></a>
+        <img class="yurayura" src="/img/logo_sakuhin.gif" border="0" alt="作品のご紹介" />
+        <img src="/img/kira.gif" width="24" height="24" border="0" />
+        <br />
+        {works.length === 0 ? (
+          <table border={0} cellpadding={4} cellspacing={0} bgcolor="#000080" width="740">
+            <tbody>
+              <tr>
+                <td>
+                  <Junbi what="作品集" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        ) : (
+          <>
+            <img src="/img/anim_chumoku.gif" width="181" height="37" border="0" alt="注目の新作" />
+            <br />
+            <table border={1} cellspacing={0} cellpadding={2} bgcolor="#000080" width="740">
+              <tbody>
+                <tr>
+                  <td align="center" style="text-align : center;">
+                    {works.map((w) => (
+                      <img src={`/img/${w.img}`} width={w.w} height="113" border="0" alt={w.name} />
+                    ))}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <font color="#FFFF99" size="3">
+                      <b>
+                        {works.map((w) => (
+                          <>
+                            ★{w.name}　　　　　{w.desc}
+                            <br />
+                          </>
+                        ))}
+                      </b>
+                    </font>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </>
+        )}
+        <br />
+
         <img src="/img/line_niji.gif" width="600" height="8" border="0" />
         <br />
-        <font color="#ffffff" size="2">
-          <b>※当サイトの画像・文章の無断転載はご遠慮下さい</b>
-        </font>
+        <div class="fuchi">
+          <font color="#ffffff" size="2">
+            <b>※当サイトの画像・文章の無断転載はご遠慮下さい</b>
+          </font>
+          <br />
+          <font color="#ffffff" size="2">
+            <b>最終更新日：{(diaries[0]?.date ?? SITE_UPDATED).replaceAll("-", "/")}</b>
+          </font>{" "}
+          <img src="/img/up.gif" width="28" height="15" border="0" />
+          <br />
+          <font color="#C0C0C0" size="2">
+            {MOJIBAKE}
+          </font>
+        </div>
         <br />
-        <font color="#ffffff" size="2">
-          <b>最終更新日：{(diaries[0]?.date ?? SITE_UPDATED).replaceAll("-", "/")}</b>
-        </font>{" "}
-        <img src="/img/up.gif" width="28" height="15" border="0" />
         <br />
-        <font color="#C0C0C0" size="2">
-          {MOJIBAKE}
-        </font>
       </Layer>
 
       <Kirakira />
-      <Header height={1750} />
+      <Nigiyaka />
+      <Header />
     </Shell>
   );
 }

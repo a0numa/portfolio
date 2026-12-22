@@ -27,6 +27,8 @@
 cloudflare.config.ts      ← Cloudflare の設定（入口・静的ファイル・Durable Object）
 vite.config.ts            ← 開発サーバーとビルドの設定（Cloudflare プラグインを読むだけ）
 public/img/               ← GIF などの画像。Worker を通らずにそのまま配信される
+public/style.css          ← 見た目の調整とアニメーション全部（虹の壁紙・星・足あと・ようこそ）
+public/favicon.ico        ← タブに出る虹色の「ふ」
 src/
   index.tsx               ← ★入口。URL ごとに何をするか（ルーティング）
   counter.ts              ← アクセスカウンター（Durable Object）
@@ -36,6 +38,7 @@ src/
   components/
     Shell.tsx             ← ページの外側（<html><head><body>）と共通部品
     Side.tsx              ← 左のメニュー列
+    Youkoso.tsx           ← 「ようこそ」ボタンと、押すと出るでっかい文字
   pages/
     Top.tsx               ← トップページ
     Diary.tsx             ← 過去ログ一覧・日記1件
@@ -160,17 +163,20 @@ async function page(c: Context<Env>, el: JSX.Element, status: 200 | 404 = 200) {
 ```ts
 export class Counter extends DurableObject {
   async hit(): Promise<number> {
-    const n = ((await this.ctx.storage.get<number>("n")) ?? 776) + 1;
-    await this.ctx.storage.put("n", n);
+    const n = ((await this.ctx.storage.get<number>("hits")) ?? (await this.oldHits())) + 1;
+    await this.ctx.storage.put("hits", n);
     return n;
   }
 }
 ```
 
-1. 保存しておいた `"n"` を読む。まだ無ければ（`undefined`）`?? 776` で 776 にする
+1. 保存しておいた `"hits"` を読む。まだ無ければ（`undefined`）`??` の右側の `oldHits()` を使う（ふつうは 0）
 2. 1足す
 3. 保存し直す
 4. 新しい数を返す
+
+`oldHits()` は引っこし用。前の版は 776 から数え始めて `"n"` に保存していたので、
+それが残っていたら 776 を引いて、本当のアクセス数から続ける。
 
 ### 呼び出し側
 
@@ -316,13 +322,12 @@ export function Counter(props: { n: number }) {
 ```tsx
 <Shell title="ふわーりあーりあんの部屋" kabe={props.kabe}>   ← <html><head><body>
   <Side counter={props.counter} ... />                       ← 左のメニュー
-  <Layer id={3} top={300} left={306} width={753}>            ← 日記の箱
+  <Layer id={3} top={185} left={306} width={753}>            ← 右側。日記 → 自己紹介 → 作品 の順に流す
     ...
   </Layer>
-  <Layer id={4} ...>作品</Layer>
-  <Layer id={5} ...>自己紹介</Layer>
-  <Kirakira />                                                ← キラキラ
-  <Header height={1750} />                                    ← 黒い帯と空のテーブル
+  <Kirakira />                                                ← ヘッダーのキラキラ
+  <Nigiyaka />                                                ← ふってくる星と足あと
+  <Header />                                                  ← 黒い帯
 </Shell>
 ```
 
@@ -379,6 +384,29 @@ export function Layer(props: { id: number; top: number; left: number; width: num
 
 ホームページ・ビルダーの「レイヤー」の再現。`position: absolute` で **ページの左上からの固定位置** に置く。
 上の黒い帯は中央寄せなので、画面の幅が変わると帯とレイヤーがずれる。それがわざとの「崩れ」。
+
+日記・自己紹介・作品は、1つのレイヤーの中に上から順に置いている。
+別々のレイヤーにして `top` を決め打ちすると、中身が少ないときに大きな空白ができてしまうから。
+
+### JS なしで開く「ようこそ」
+
+`src/components/Youkoso.tsx`
+
+```tsx
+<button popovertarget="youkoso">...</button>
+<div id="youkoso" popover="auto">
+  <button popovertarget="youkoso" popovertargetaction="hide">ようこそ</button>
+</div>
+```
+
+`popover` を付けた要素は最初は隠れていて、`popovertarget` で名前を指定したボタンを押すと一番手前に出る（Popover API）。
+中身は画面いっぱいの透明なボタンなので、どこを押しても閉じる。Esc でも閉じる。
+
+1文字ずつ出るのは CSS だけ。文字ごとに `--i`（0, 1, 2, 3）を渡して、`animation-delay` をずらしている。
+
+```css
+animation-delay: calc(var(--i) * 0.45s);
+```
 
 ---
 
@@ -445,7 +473,7 @@ npm run deploy     # ビルドして Cloudflare に上げる
    → `content.ts` の `import.meta.glob` が何をしているか体感できる。
 
 2. **カウンターの初期値を変える**
-   `counter.ts` の `776` を `98` にする → 数回リロードで 100 のキリ番を踏める。
+   `counter.ts` の `oldHits()` が返す `0` を `98` にする → 数回リロードで 100 のキリ番を踏める。
    ※ローカルに保存済みの値があると初期値は使われない。`.cloudflare/state/v3/do/` を消すとリセット。
 
 3. **プロフィールを本物にする**
