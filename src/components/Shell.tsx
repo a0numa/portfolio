@@ -22,15 +22,29 @@ export function Shell(props: { title: string; kabe: Kabe; children: Child }) {
         <meta name="viewport" content="width=1100" />
         <title>{props.title}</title>
         <link rel="icon" href="/favicon.ico" sizes="any" />
-        {/* ドット文字のフォント。使う文字の分だけ Google Fonts から読み込まれる */}
+        {/* ＭＳ Ｐゴシックが入っていない PC 用の、よく似たフォント。太字はわざと読み込まず、ブラウザに雑に太らせる */}
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-        <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" />
+        <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic&display=swap" />
         <link rel="stylesheet" type="text/css" href="/style.css" />
       </head>
       <body class={props.kabe} bgcolor={k.bg} text="#FFFF99" link="#00FFFF" vlink="#FF99FF" alink="#FF0000" background={k.file}>
+        <Kakukaku />
         {props.children}
       </body>
     </html>
+  );
+}
+
+/** 文字のふちの半透明なところをなくして、昔の Windows みたいなギザギザにするフィルター（public/style.css の font から使う） */
+function Kakukaku() {
+  return (
+    <svg width="0" height="0" style="position : absolute;" aria-hidden="true">
+      <filter id="kakukaku" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncA type="discrete" tableValues="0 1" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
   );
 }
 
