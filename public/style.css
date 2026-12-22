@@ -15,7 +15,7 @@ p { margin: 0 0 6px 0; }
 }
 
 /* ---------- 虹の壁紙 ----------
-   1周 560px のグラデーションを、ちょうど1周ぶん動かして無限につなげる */
+   縦に粗い段々のグラデーション（1周 560px）を、ちょうど1周ぶん動かして無限につなげる */
 body.niji::before {
   content: "";
   position: fixed;
@@ -24,10 +24,7 @@ body.niji::before {
   bottom: 0;
   left: 0;
   right: 0;
-  background: repeating-linear-gradient(
-    #FF0000 0, #FF9900 80px, #FFFF00 160px, #00FF00 240px,
-    #00FFFF 320px, #0000FF 400px, #CC00FF 480px, #FF0000 560px
-  );
+  background: url(/img/kabe_niji.gif);
   animation: nagareru 20s linear infinite;
 }
 @keyframes nagareru { to { transform: translateY(560px); } }

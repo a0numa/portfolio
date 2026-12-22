@@ -209,6 +209,19 @@ def save_anim(frames, name, duration, transparent_key=None):
                optimize=False, **kw)
 
 
+def wallpaper_niji():
+    """虹の壁紙。1周 560px を 28 段に区切って、縦だけわざと粗いグラデーションにする"""
+    h, steps = 560, 28
+    img = Image.new("RGB", (8, h))
+    d = ImageDraw.Draw(img)
+    for i in range(steps):
+        k, r = divmod(i * len(NIJI) / steps, 1)
+        a, b = NIJI[int(k)], NIJI[(int(k) + 1) % len(NIJI)]
+        c = tuple(round(x + (y - x) * r) for x, y in zip(a, b))
+        d.rectangle([0, i * h // steps, 7, (i + 1) * h // steps - 1], fill=c)
+    save_gif(img, "kabe_niji.gif")
+
+
 def title_anim():
     """タイトルロゴの色がぐるぐる変わる"""
     frames = []
@@ -334,6 +347,7 @@ def favicon():
 
 if __name__ == "__main__":
     wallpaper()
+    wallpaper_niji()
     logos()
     buttons()
     anims()
