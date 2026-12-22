@@ -22,6 +22,9 @@ export function Shell(props: { title: string; kabe: Kabe; children: Child }) {
         <meta name="viewport" content="width=1100" />
         <title>{props.title}</title>
         <link rel="icon" href="/favicon.ico" sizes="any" />
+        {/* ドット文字のフォント。使う文字の分だけ Google Fonts から読み込まれる */}
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+        <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" />
         <link rel="stylesheet" type="text/css" href="/style.css" />
       </head>
       <body class={props.kabe} bgcolor={k.bg} text="#FFFF99" link="#00FFFF" vlink="#FF99FF" alink="#FF0000" background={k.file}>

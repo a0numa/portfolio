@@ -1,7 +1,11 @@
 body {
-  font-family: "ＭＳ Ｐゴシック", "MS PGothic", "IPA Pゴシック", sans-serif;
+  font-family: "DotGothic16", "ＭＳ Ｐゴシック", "MS PGothic", "IPA Pゴシック", sans-serif;
   margin: 8px;
+  -webkit-font-smoothing: none;
 }
+/* DotGothic16 は 16px の倍数のときだけドットがくっきり出るので、<font size> の大きさをそろえる */
+body, font[size="2"], font[size="3"], font[size="4"] { font-size: 16px; }
+font[size="5"], font[size="6"] { font-size: 32px; }
 a:hover { color: #FF0000; }
 p { margin: 0 0 6px 0; }
 
@@ -128,7 +132,7 @@ body.niji::before {
   border: 0;
   background: none;
   cursor: pointer;
-  font: bold 22vw "ＭＳ Ｐゴシック", "MS PGothic", "IPA Pゴシック", sans-serif;
+  font: bold 22vw "DotGothic16", "ＭＳ Ｐゴシック", "MS PGothic", "IPA Pゴシック", sans-serif;
   white-space: nowrap;
   text-shadow: none;
   filter: drop-shadow(0 0 2px #FFF) drop-shadow(6px 6px 0 #0000FF);

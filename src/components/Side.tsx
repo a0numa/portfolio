@@ -29,7 +29,7 @@ export function Side(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
         </font>
       </Layer>
 
-      <Layer id={2} top={275} left={132} width={163} center>
+      <Layer id={2} top={318} left={132} width={163} center>
         <div class="fuchi">
           <Youkoso />
           <br />
@@ -116,7 +116,11 @@ export function Side(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
           </a>
           <br />
           <font color="#ffffff" size="2">
-            <b>ご連絡はTwitterのDMへ</b>
+            <b>
+              ご連絡は
+              <br />
+              TwitterのDMへ
+            </b>
           </font>
         </div>
       </Layer>

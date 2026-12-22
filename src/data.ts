@@ -2,7 +2,6 @@
 
 export const profile = {
   name: "ふわーりあーりあん",
-  initials: "ＦＵＷＡ",
   birth: { month: 10, day: 18, year: 2006 },
   github: "https://github.com/a0numa",
   x: "https://x.com/iPhonedakedayo",
@@ -19,8 +18,5 @@ export const profile = {
   ],
   hamatteru: ["Claude Code", "Tailwind CSS v4", "キーボード自作"],
 };
-
-// 日記・作品がないときに出す「最終更新日」
-export const SITE_UPDATED = "2026-12-22";
 
 export const stack = ["Cloudflare Workers", "Hono・TypeScript", "Durable Objects", "Vite"];
