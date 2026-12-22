@@ -2,7 +2,7 @@ import type { Child } from "hono/jsx";
 
 export type Kabe = "niji" | "ao";
 
-/** 虹は画像ではなく public/style.css の body.niji で描く */
+/** 虹は流して動かすので、背景画像ではなく public/style.css の body.niji で描く */
 export const KABE: Record<Kabe, { file?: string; bg: string; label: string }> = {
   niji: { bg: "#FF00FF", label: "虹" },
   ao: { file: "/img/kabe.gif", bg: "#0000FF", label: "青" },
