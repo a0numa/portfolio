@@ -79,14 +79,6 @@ export function Side(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
         <font color="#ffffff">
           <b>
             <br />
-            マイコンカー大会の様子
-            <br />
-          </b>
-        </font>
-        <img src="/img/works_mycom.jpg" width="160" height="96" border="0" />
-        <font color="#ffffff">
-          <b>
-            <br />
             最近ハマってるもの
             <br />
           </b>

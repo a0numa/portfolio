@@ -1,5 +1,5 @@
 import { raw } from "hono/html";
-import { Header, Kirakira, Layer, Shell, type Kabe } from "../components/Shell";
+import { Header, Junbi, Kirakira, Layer, Shell, type Kabe } from "../components/Shell";
 import { Side } from "../components/Side";
 import { diaries, heiseiDate, type Diary } from "../content";
 
@@ -20,6 +20,17 @@ export function DiaryList(props: Common) {
         <br />
         <img src="/img/line_niji.gif" width="600" height="8" border="0" />
         <br />
+        {diaries.length === 0 && (
+          <table border={0} cellpadding={6} cellspacing={0} bgcolor="#000080" width="700">
+            <tbody>
+              <tr>
+                <td>
+                  <Junbi what="日記" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        )}
         <table border={1} cellpadding={3} cellspacing={0} bgcolor="#000080" width="700">
           <tbody>
             {diaries.map((d, i) => (

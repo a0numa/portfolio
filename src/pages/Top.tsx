@@ -2,17 +2,19 @@ import { raw } from "hono/html";
 import { Header, Kirakira, Layer, Shell, type Kabe } from "../components/Shell";
 import { Side } from "../components/Side";
 import { diaries, heiseiDate, shortDate } from "../content";
-import { profile, works } from "../data";
+import { Junbi } from "../components/Shell";
+import { profile, SITE_UPDATED, works } from "../data";
 
 const MOJIBAKE =
   "窶ｻ縺薙・繝壹・繧ｸ縺ｯ譁・ｭ怜喧縺代＠縺ｾ縺帙ｓ縲ゅ♀縺九＠縺・凾縺ｯ陦ｨ遉ｺ竊偵お繝ｳ繧ｳ繝ｼ繝俄・閾ｪ蜍暮∈謚槭↓縺励※縺ｭ";
 
 export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
   const latest = diaries.slice(0, 3);
-  const ticker = diaries
-    .slice(0, 4)
-    .map((d) => `★${shortDate(d.date)}　日記「${d.title}」をUPしました`)
-    .join("　　　");
+  const ticker =
+    diaries
+      .slice(0, 4)
+      .map((d) => `★${shortDate(d.date)}　日記「${d.title}」をUPしました`)
+      .join("　　　") || "★ホームページ開設しました★　日記と作品集は只今準備中です。もうしばらくお待ち下さいm(_ _)m";
 
   return (
     <Shell title="ふわーりあーりあんの部屋" kabe={props.kabe}>
@@ -36,6 +38,7 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
           <tbody>
             <tr>
               <td>
+                {latest.length === 0 && <Junbi what="日記" />}
                 {latest.map((d, i) => (
                   <>
                     <font color="#FFCC00" size="5">
@@ -74,6 +77,7 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
           <tbody>
             <tr>
               <td width="757" align="center" style="text-align : center;">
+                {works.length === 0 && <Junbi what="作品集" />}
                 {works.map((w, i) => (
                   <a href="#" name={i === 1 ? "mycom" : undefined}>
                     <img src={`/img/${w.img}`} width={w.w} height="113" border="0" />
@@ -85,6 +89,7 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
               <td>
                 <font color="#FFFF99" size="3">
                   <b>
+                    {works.length === 0 && "★Coming Soon..."}
                     {works.map((w) => (
                       <>
                         ★{w.name}　　　　　{w.desc}
@@ -168,7 +173,7 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
         </font>
         <br />
         <font color="#ffffff" size="2">
-          <b>最終更新日：{diaries[0]?.date.replaceAll("-", "/")}</b>
+          <b>最終更新日：{(diaries[0]?.date ?? SITE_UPDATED).replaceAll("-", "/")}</b>
         </font>{" "}
         <img src="/img/up.gif" width="28" height="15" border="0" />
         <br />

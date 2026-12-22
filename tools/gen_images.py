@@ -340,16 +340,28 @@ def small_icons():
     save_anim(frames, "kiriban.gif", 200)
 
 
+def junbi():
+    """「只今準備中です」の点滅GIF"""
+    frames = []
+    for bg, fg in [((0, 0, 0), (255, 255, 0)), ((255, 255, 0), (255, 0, 0))]:
+        img = Image.new("RGB", (260, 40), bg)
+        d = jag(ImageDraw.Draw(img))
+        d.rectangle([0, 0, 259, 39], outline=fg, width=2)
+        d.text((14, 7), "只今準備中です…", font=font(24), fill=fg)
+        frames.append(img)
+    save_anim(frames, "junbi.gif", 600)
+
+
 if __name__ == "__main__":
     wallpaper()
     wallpaper_niji()
     logos()
     buttons()
     anims()
-    shots()
     title_anim()
     kirakira()
     line_niji()
     digits()
     small_icons()
+    junbi()
     print("done:", sorted(p.name for p in OUT.iterdir()))

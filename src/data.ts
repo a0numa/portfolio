@@ -20,12 +20,12 @@ export const profile = {
   hamatteru: ["Claude Code", "Tailwind CSS v4", "キーボード自作"],
 };
 
-// ※作品はまだ仮
-export const works = [
-  { img: "works_portfolio.jpg", w: 188, name: "このホームページ", desc: "Workers + Hono で作成。平成風です。" },
-  { img: "works_mycom.jpg", w: 188, name: "マイコンカー", desc: "ライントレース。県大会に出ました。" },
-  { img: "works_bot.jpg", w: 188, name: "ＡＩチャットbot", desc: "Claude API を使った Discord bot" },
-  { img: "works_cli.jpg", w: 168, name: "fuwa-cli", desc: "npm で公開中の小さいCLIツール" },
-];
+export type Work = { img: string; w: number; name: string; desc: string };
+
+// 作品は準備中（D1 で管理する予定）
+export const works: Work[] = [];
+
+// 日記・作品がないときに出す「最終更新日」
+export const SITE_UPDATED = "2026-12-22";
 
 export const stack = ["Cloudflare Workers", "Hono・TypeScript", "Durable Objects", "Vite"];

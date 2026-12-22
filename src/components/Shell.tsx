@@ -126,3 +126,17 @@ export function Counter(props: { n: number }) {
     </>
   );
 }
+
+/** 中身がまだないところに出す「只今準備中です」 */
+export function Junbi(props: { what: string }) {
+  return (
+    <>
+      <img src="/img/junbi.gif" width="260" height="40" border="0" alt="只今準備中です" />
+      <br />
+      <font color="#FFFF99" size="4">
+        <b>{props.what}は只今準備中です。もうしばらくお待ち下さいm(_ _)m</b>
+      </font>
+      <br />
+    </>
+  );
+}
