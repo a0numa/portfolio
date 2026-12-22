@@ -9,6 +9,10 @@ font[size="5"], font[size="6"] { font-size: 32px; }
 a:hover { color: #FF0000; }
 p { margin: 0 0 6px 0; }
 
+/* 文字の画質をわざと落とす。フィルターの中身は Shell.tsx の Gabigabi。
+   font の中の font に二重にかからないよう、いちばん外側だけにかける */
+font:not(font font) { filter: url(#gabigabi); }
+
 /* 壁紙の上に直接のる文字。何色の上でも読めるように黒でふちどる */
 .fuchi {
   text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;

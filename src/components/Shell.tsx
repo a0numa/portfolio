@@ -28,9 +28,28 @@ export function Shell(props: { title: string; kabe: Kabe; children: Child }) {
         <link rel="stylesheet" type="text/css" href="/style.css" />
       </head>
       <body class={props.kabe} bgcolor={k.bg} text="#FFFF99" link="#00FFFF" vlink="#FF99FF" alink="#FF0000" background={k.file}>
+        <Gabigabi />
         {props.children}
       </body>
     </html>
+  );
+}
+
+/**
+ * 文字をガビガビにするフィルター（public/style.css の font から使う）。
+ * ノイズで輪郭を数px ずらしてから、半透明のところをなくして画質を落とす。
+ */
+function Gabigabi() {
+  return (
+    <svg width="0" height="0" style="position : absolute;" aria-hidden="true">
+      <filter id="gabigabi" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="8" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+        <feComponentTransfer>
+          <feFuncA type="discrete" tableValues="0 1" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
   );
 }
 
