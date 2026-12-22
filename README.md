@@ -12,7 +12,7 @@
 | 動き | `public/style.css` の CSS アニメーションと GIF。「ようこそ」は Popover API |
 | 画像 | `public/img/`（Workers Static Assets） |
 | アクセスカウンター | Durable Objects（`src/counter.ts`） |
-| 日記 | `src/content/diary/*.md`（ビルド時に取り込み） |
+| 日記・作品 | `src/content/diary/*.md`・`src/content/works/*.md`（ビルド時に取り込み） |
 | 開発・ビルド | Vite + `@cloudflare/vite-plugin`、設定は `cloudflare.config.ts` |
 
 ## コマンド
@@ -42,9 +42,27 @@ weather: 晴れ
 本文
 ```
 
+## 作品の書き方
+
+`src/content/works/` に Markdown を置くだけ。画像は `public/img/` に置いて、ファイル名を `img` に書く。
+`desc`・`img`・`url` はなくてもいい。
+
+```md
+---
+title: 作品の名前
+date: 2026-12-22
+desc: 一覧に出すひとこと
+img: sakuhin1.jpg
+url: https://example.com/
+---
+くわしい説明
+```
+
 ## ページ
 
 - `/` トップ
 - `/diary` 過去ログ
 - `/diary/:slug` 日記1件
+- `/works` 作品集
+- `/works/:slug` 作品1件
 - `/kabe/niji` `/kabe/ao` 壁紙きりかえ（Cookie）

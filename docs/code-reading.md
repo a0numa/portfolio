@@ -32,9 +32,10 @@ public/favicon.ico        ← タブに出る虹色の「ふ」
 src/
   index.tsx               ← ★入口。URL ごとに何をするか（ルーティング）
   counter.ts              ← アクセスカウンター（Durable Object）
-  content.ts              ← 日記の Markdown を読み込んで使える形にする
+  content.ts              ← 日記と作品の Markdown を読み込んで使える形にする
   content/diary/*.md      ← 日記の本文
-  data.ts                 ← プロフィールと作品のデータ
+  content/works/*.md      ← 作品の説明
+  data.ts                 ← プロフィールのデータ
   components/
     Shell.tsx             ← ページの外側（<html><head><body>）と共通部品
     Side.tsx              ← 左のメニュー列
@@ -42,6 +43,7 @@ src/
   pages/
     Top.tsx               ← トップページ
     Diary.tsx             ← 過去ログ一覧・日記1件
+    Works.tsx             ← 作品集一覧・作品1件
     NotFound.tsx          ← 404
 tools/gen_images.py       ← GIF 素材を作る Python（サイト本体とは無関係）
 ```
@@ -100,6 +102,8 @@ entrypoint,
 app.get("/", async (c) => page(c, <Top {...await common(c)} />));
 app.get("/diary", async (c) => page(c, <DiaryList {...await common(c)} />));
 app.get("/diary/:slug", async (c) => { ... });
+app.get("/works", async (c) => page(c, <WorkList {...await common(c)} />));
+app.get("/works/:slug", async (c) => { ... });
 app.get("/kabe/:name", (c) => { ... });
 app.notFound((c) => page(c, <NotFound />, 404));
 ```
@@ -240,11 +244,7 @@ exports: {
 `src/content.ts`
 
 ```ts
-const files = import.meta.glob<string>("./content/diary/*.md", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+const diaryFiles = import.meta.glob<string>("./content/diary/*.md", { query: "?raw", import: "default", eager: true });
 ```
 
 これは Vite の機能。**ビルドするときに** `content/diary/*.md` を全部探して、中身の文字列を Worker のコードに埋め込む。
@@ -264,15 +264,15 @@ const files = import.meta.glob<string>("./content/diary/*.md", {
 ### 1件ずつ分解
 
 ```ts
-function parse(path: string, src: string): Diary {
+function parse(path: string, src: string) {
   const slug = path.split("/").pop()!.replace(/\.md$/, "");   // ファイル名 → URL 用の名前
   const m = src.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);   // --- の間と、その後ろに分ける
   // ...「title: ○○」の行を { title: "○○" } にする...
   return {
+    meta,
     slug,
     title: meta.title ?? slug,
     date: meta.date ?? "1999-07-31",
-    weather: meta.weather,
     html: marked.parse(body, { async: false }),  // 本文の Markdown → HTML
   };
 }
@@ -281,13 +281,18 @@ function parse(path: string, src: string): Diary {
 ### 並べて公開
 
 ```ts
-export const diaries: Diary[] = Object.entries(files)
-  .map(([p, src]) => parse(p, src))
-  .sort((a, b) => b.date.localeCompare(a.date));   // 新しい順
+export const diaries: Diary[] = Object.entries(diaryFiles)
+  .map(([p, src]) => {
+    const { meta, ...rest } = parse(p, src);
+    return { ...rest, weather: meta.weather };     // 日記だけの項目を足す
+  })
+  .sort(newestFirst);   // 新しい順
 ```
 
 `Object.entries` でオブジェクトを `[パス, 中身]` の配列にして、`map` で全部 `parse` して、`sort` で日付の新しい順に並べる。
 ほかのファイルはこの `diaries` 配列を `import` して使う。
+
+作品（`works`）もまったく同じ仕組み。`parse` を共有していて、足す項目が `weather` ではなく `desc`・`img`・`url` なだけ。
 
 ---
 

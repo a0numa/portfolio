@@ -1,4 +1,4 @@
-// プロフィールと作品。ここを書き換えればページに反映される
+// プロフィール。ここを書き換えればページに反映される
 
 export const profile = {
   name: "ふわーりあーりあん",
@@ -18,10 +18,5 @@ export const profile = {
   ],
   hamatteru: ["Claude Code", "Tailwind CSS v4", "キーボード自作"],
 };
-
-export type Work = { img: string; w: number; name: string; desc: string };
-
-// 作品は準備中（D1 で管理する予定）
-export const works: Work[] = [];
 
 export const stack = ["Cloudflare Workers", "Hono・TypeScript", "Durable Objects", "Vite"];

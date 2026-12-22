@@ -1,8 +1,9 @@
 import { raw } from "hono/html";
 import { Header, Junbi, Kirakira, Layer, Nigiyaka, Shell, type Kabe } from "../components/Shell";
 import { Side } from "../components/Side";
-import { diaries, heiseiDate, shortDate } from "../content";
-import { profile, works } from "../data";
+import { diaries, heiseiDate, shortDate, works } from "../content";
+import { profile } from "../data";
+import { WorkRow } from "./Works";
 
 export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
   const latest = diaries.slice(0, 3);
@@ -127,51 +128,41 @@ export function Top(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
         <br />
 
         {/* ===================== 作品 ===================== */}
-        <a name="sakuhin"></a>
-        <img class="yurayura" src="/img/logo_sakuhin.gif" border="0" alt="作品のご紹介" />
+        <a href="/works" name="sakuhin">
+          <img class="yurayura" src="/img/logo_sakuhin.gif" border="0" alt="作品のご紹介" />
+        </a>
         <img src="/img/kira.gif" width="24" height="24" border="0" />
         <br />
-        {works.length === 0 ? (
-          <table border={0} cellpadding={4} cellspacing={0} bgcolor="#000080" width="740">
-            <tbody>
+        {works.length > 0 && (
+          <>
+            <img src="/img/anim_chumoku.gif" width="181" height="37" border="0" alt="注目の新作" />
+            <br />
+          </>
+        )}
+        <table border={0} cellpadding={4} cellspacing={0} bgcolor="#000080" width="740">
+          <tbody>
+            {works.length === 0 && (
               <tr>
                 <td>
                   <Junbi what="作品集" />
                 </td>
               </tr>
-            </tbody>
-          </table>
-        ) : (
-          <>
-            <img src="/img/anim_chumoku.gif" width="181" height="37" border="0" alt="注目の新作" />
-            <br />
-            <table border={1} cellspacing={0} cellpadding={2} bgcolor="#000080" width="740">
-              <tbody>
-                <tr>
-                  <td align="center" style="text-align : center;">
-                    {works.map((w) => (
-                      <img src={`/img/${w.img}`} width={w.w} height="113" border="0" alt={w.name} />
-                    ))}
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <font color="#FFFF99" size="3">
-                      <b>
-                        {works.map((w) => (
-                          <>
-                            ★{w.name}　　　　　{w.desc}
-                            <br />
-                          </>
-                        ))}
-                      </b>
-                    </font>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </>
-        )}
+            )}
+            {works.slice(0, 3).map((w, i) => (
+              <WorkRow work={w} isNew={i === 0} />
+            ))}
+            <tr>
+              <td colspan={2}>
+                <img src="/img/yaji.gif" width="14" height="14" border="0" />
+                <font size="4">
+                  <b>
+                    <a href="/works">作品集はこちら</a>
+                  </b>
+                </font>
+              </td>
+            </tr>
+          </tbody>
+        </table>
         <br />
 
         <img src="/img/line_niji.gif" width="600" height="8" border="0" />
