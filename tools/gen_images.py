@@ -210,8 +210,8 @@ def save_anim(frames, name, duration, transparent_key=None):
 
 
 def wallpaper_niji():
-    """虹の壁紙。1周 560px を 28 段に区切って、縦だけわざと粗いグラデーションにする"""
-    h, steps = 560, 28
+    """虹の壁紙。1周 560px を 80 段（1段 7px）に区切って、縦だけわざと粗いグラデーションにする"""
+    h, steps = 560, 80
     img = Image.new("RGB", (8, h))
     d = ImageDraw.Draw(img)
     for i in range(steps):
@@ -219,7 +219,8 @@ def wallpaper_niji():
         a, b = NIJI[int(k)], NIJI[(int(k) + 1) % len(NIJI)]
         c = tuple(round(x + (y - x) * r) for x, y in zip(a, b))
         d.rectangle([0, i * h // steps, 7, (i + 1) * h // steps - 1], fill=c)
-    save_gif(img, "kabe_niji.gif")
+    # save_gif は 32 色までなので使わない
+    img.convert("P", palette=Image.ADAPTIVE, colors=128).save(OUT / "kabe_niji.gif")
 
 
 def title_anim():
