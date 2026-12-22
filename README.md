@@ -24,6 +24,10 @@ npm run deploy     # ビルドして Cloudflare にデプロイ
 npm run images     # GIF 素材を作り直す（Python + Pillow + IPA Pゴシック）
 ```
 
+## コードを読みたいとき
+
+[docs/code-reading.md](docs/code-reading.md) にリクエストの流れとコードの解説があります。
+
 ## 日記の書き方
 
 `src/content/diary/` に Markdown を置くだけ。ファイル名がURLになる（`/diary/<ファイル名>`）。

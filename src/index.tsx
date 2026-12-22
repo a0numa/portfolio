@@ -16,11 +16,14 @@ const app = new Hono<Env>();
 
 const DOCTYPE = '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">\n';
 
+/** 壁紙の名前として正しいか。`in` だと "toString" なども通ってしまうので Object.hasOwn を使う */
+const isKabe = (v: string | undefined): v is Kabe => v !== undefined && Object.hasOwn(KABE, v);
+
 /** カウンターを1つ回して、ページ共通の値を作る */
 async function common(c: Context<Env>) {
   const counter = await exports.Counter.getByName("main").hit();
   const k = getCookie(c, "kabe");
-  const kabe: Kabe = k && k in KABE ? (k as Kabe) : "niji";
+  const kabe: Kabe = isKabe(k) ? k : "niji";
   return { counter, kiriban: isKiriban(counter), kabe };
 }
 
@@ -41,12 +44,21 @@ app.get("/diary/:slug", async (c) => {
 // 壁紙きりかえ
 app.get("/kabe/:name", (c) => {
   const name = c.req.param("name");
-  if (name in KABE) setCookie(c, "kabe", name, { path: "/", maxAge: 60 * 60 * 24 * 365 });
+  if (isKabe(name)) setCookie(c, "kabe", name, { path: "/", maxAge: 60 * 60 * 24 * 365 });
   // 同じサイト内から来たときだけ元のページに戻す
-  const ref = c.req.header("Referer");
-  const back = ref && new URL(ref).origin === new URL(c.req.url).origin ? new URL(ref).pathname : "/";
-  return c.redirect(back);
+  return c.redirect(sameSitePath(c.req.header("Referer"), c.req.url));
 });
+
+/** Referer が同じサイトならそのパス、それ以外（なし・外部・壊れたURL）は "/" */
+function sameSitePath(ref: string | undefined, current: string): string {
+  if (!ref) return "/";
+  try {
+    const u = new URL(ref);
+    return u.origin === new URL(current).origin ? u.pathname : "/";
+  } catch {
+    return "/";
+  }
+}
 
 app.notFound((c) => page(c, <NotFound />, 404));
 
