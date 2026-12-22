@@ -6,6 +6,8 @@ export default defineConfig({
     name: "fuwa-room",
     compatibilityDate: "2026-12-01",
     entrypoint,
+    // 公開ドメイン。デプロイ時に DNS と証明書が自動で作られ、workers.dev は無効になる
+    domains: ["aoicake.com"],
     observability: {
       enabled: true,
     },
