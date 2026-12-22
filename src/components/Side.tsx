@@ -30,7 +30,7 @@ export function Side(props: { counter: number; kiriban: boolean; kabe: Kabe }) {
       </Layer>
 
       <Layer id={2} top={318} left={132} width={163} center>
-        <div class="fuchi">
+        <div>
           <Youkoso />
           <br />
           <font color="#ffffff" size="2">
